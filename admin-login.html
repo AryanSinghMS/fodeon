@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - Smart Food Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="index.html" style="position:absolute; top:24px; left:32px; color:var(--dim); text-decoration:none; font-size:.9rem; display:flex; align-items:center; gap:8px">← Back to Home</a>
+
+<div class="auth-screen">
+  <div class="auth-box card" style="border-top:4px solid var(--accent4)">
+    <div class="logo">🛡️</div>
+    <h1>Admin Portal</h1>
+    <p class="sub">Secure system administration access</p>
+    
+    <div id="auth-error" class="auth-error">Invalid admin credentials</div>
+    
+    <div class="auth-form form-group">
+      <input type="text" id="auth-username" placeholder="Admin ID" style="margin-bottom:12px">
+      <input type="password" id="auth-password" placeholder="Admin Password" style="margin-bottom:16px">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;background:var(--accent4);box-shadow:0 4px 20px rgba(239,68,68,0.2)" id="btn-login">Access Dashboard</button>
+    </div>
+    
+    <div class="auth-creds" style="margin-top:24px">
+      Admin: <strong>denit</strong> / <strong>denit</strong>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  $('#btn-login').addEventListener('click', () => {
+    const u = $('#auth-username').value;
+    const p = $('#auth-password').value;
+    
+    if (u === 'denit' && p === 'denit') {
+      $('#auth-error').style.display = 'none';
+      sessionStorage.setItem('currentUser', 'denit');
+      sessionStorage.setItem('isAdmin', 'true');
+      AppStore.addLog("Admin logged in via Admin Portal");
+      window.location.href = 'admin.html';
+    } else {
+      $('#auth-error').style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

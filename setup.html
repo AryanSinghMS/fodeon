@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile Setup - Smart Food Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="profile-setup" style="display:grid; background:var(--bg)">
+  <div class="setup-box card">
+    <h2>Set Up Your Profile</h2>
+    <p class="sub">Let's personalize your nutrition plan.</p>
+    
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="setup-name" placeholder="E.g., Alex">
+    </div>
+    
+    <div class="setup-row form-group">
+      <div>
+        <label>Age</label>
+        <input type="number" id="setup-age" placeholder="25">
+      </div>
+      <div>
+        <label>Weight (kg)</label>
+        <input type="number" id="setup-weight" placeholder="70">
+      </div>
+      <div>
+        <label>Height (cm)</label>
+        <input type="number" id="setup-height" placeholder="175">
+      </div>
+      <div>
+        <label>Dietary Preference</label>
+        <select id="setup-diet">
+          <option value="none">No Restriction</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+        </select>
+      </div>
+    </div>
+    
+    <label style="display:block;font-size:.82rem;font-weight:500;color:var(--dim);margin-bottom:8px;margin-top:10px">Your Goal</label>
+    <div class="goal-cards">
+      <div class="goal-card" data-goal="loss">
+        <div class="gc-icon">📉</div>
+        <div class="gc-label">Weight Loss</div>
+      </div>
+      <div class="goal-card active" data-goal="maintain">
+        <div class="gc-icon">⚖️</div>
+        <div class="gc-label">Balanced Health</div>
+      </div>
+      <div class="goal-card" data-goal="gain">
+        <div class="gc-icon">💪</div>
+        <div class="gc-label">Muscle Gain</div>
+      </div>
+    </div>
+    
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px" id="btn-save-profile">Complete Setup</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  if(!AppStore.getUser() || AppStore.isAdmin()) window.location.href = 'index.html';
+
+  $$('.goal-card').forEach(c => {
+    c.addEventListener('click', () => {
+      $$('.goal-card').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+
+  $('#btn-save-profile').addEventListener('click', () => {
+    const name = $('#setup-name').value || 'User';
+    const age = $('#setup-age').value || 25;
+    const weight = $('#setup-weight').value || 70;
+    const height = $('#setup-height').value || 175;
+    const diet = $('#setup-diet').value;
+    const goal = $('.goal-card.active').dataset.goal;
+    
+    AppStore.saveProfile({ name, age, weight, height, diet, goal });
+    AppStore.addLog(`User ${AppStore.getUser()} completed profile setup`);
+    
+    window.location.href = 'dashboard.html';
+  });
+</script>
+</body>
+</html>

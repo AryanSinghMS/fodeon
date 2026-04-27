@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Login - Smart Food Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="index.html" style="position:absolute; top:24px; left:32px; color:var(--dim); text-decoration:none; font-size:.9rem; display:flex; align-items:center; gap:8px">← Back to Home</a>
+
+<div class="auth-screen">
+  <div class="auth-box card">
+    <div class="logo">👤</div>
+    <h1>Member Login</h1>
+    <p class="sub">Sign in to your nutrition dashboard</p>
+    
+    <div id="auth-error" class="auth-error">Invalid credentials</div>
+    
+    <div class="auth-form form-group">
+      <input type="text" id="auth-username" placeholder="Username" style="margin-bottom:12px">
+      <input type="password" id="auth-password" placeholder="Password" style="margin-bottom:16px">
+      <button class="btn btn-primary" style="width:100%;justify-content:center" id="btn-login">Sign In</button>
+    </div>
+    
+    <div class="auth-creds" style="margin-top:24px">
+      Demo User: <strong>userlog</strong> / <strong>userlog</strong><br>
+      <a href="admin-login.html" style="color:var(--accent); text-decoration:none; display:inline-block; margin-top:8px">Are you an Admin? Login here</a>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  $('#btn-login').addEventListener('click', () => {
+    const u = $('#auth-username').value;
+    const p = $('#auth-password').value;
+    
+    if (u === 'userlog' && p === 'userlog') {
+      $('#auth-error').style.display = 'none';
+      sessionStorage.setItem('currentUser', u);
+      sessionStorage.setItem('isAdmin', 'false');
+      AppStore.addLog(`User ${u} logged in via User Portal`);
+      
+      if (!AppStore.getProfile()) {
+        window.location.href = 'setup.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    } else {
+      $('#auth-error').style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

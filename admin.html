@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Smart Food Coach</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --accent: #ef4444; 
+      --accent-glow: rgba(239, 68, 68, 0.25);
+    }
+    body { background: #050505; }
+    .navbar { background: rgba(5,5,5,0.9); border-bottom: 1px solid #333; }
+    .card { background: #111; border-color: #333; }
+    .stat-card { background: linear-gradient(180deg, #161616 0%, #111 100%); }
+    .admin-nav-btn { background: #1a1a1a; border: 1px solid #333; color: #aaa; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.85rem; font-weight: 500;}
+    .admin-nav-btn:hover, .admin-nav-btn.active { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .log-entry { padding: 12px 16px; border-bottom: 1px solid #222; display: flex; gap: 16px; align-items: center; }
+    .log-entry:hover { background: #151515; }
+    .log-time { color: #666; font-family: monospace; font-size: 0.8rem; min-width: 60px; }
+    .log-user { color: #3b82f6; font-weight: 600; width: 100px; font-size: 0.85rem;}
+    .log-action { color: #ccc; flex: 1; font-size: 0.9rem;}
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 10px;}
+    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #222; font-size: 0.9rem;}
+    .data-table th { color: #888; font-weight: 500; font-size: 0.8rem; text-transform: uppercase; }
+    
+    .admin-section { display: none; animation: fadeUp .4s ease; }
+    .admin-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="icon" style="background:linear-gradient(135deg,#ef4444,#991b1b)">🛡️</div>
+    <span>Super Admin Console</span>
+  </div>
+  <div class="nav-right">
+    <span class="badge badge-red" style="padding:6px 12px; font-size: 0.85rem;">Logged in as: denit</span>
+    <button class="btn-logout" id="btn-admin-logout" onclick="AppStore.logout()">Logout</button>
+  </div>
+</nav>
+
+<main>
+  <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end">
+    <div>
+      <h2 style="font-size: 2rem;">System Overview</h2>
+      <p style="color:#888">Monitor live application telemetry and user actions.</p>
+    </div>
+    <div style="display:flex; gap:8px" id="admin-nav">
+      <button class="admin-nav-btn active" data-target="dash-overview">Dashboard</button>
+      <button class="admin-nav-btn" data-target="dash-users">Users Management</button>
+      <button class="admin-nav-btn" data-target="dash-food">Food Database</button>
+      <button class="admin-nav-btn" data-target="dash-settings">Settings</button>
+    </div>
+  </div>
+  
+  <!-- TAB: Dashboard Overview -->
+  <div id="dash-overview" class="admin-section active">
+    <div class="grid-4" style="margin-bottom:24px">
+      <div class="card stat-card" style="border-top: 3px solid #3b82f6">
+        <div class="stat-icon">👥</div><div class="stat-val" id="kpi-users">1,204</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="card stat-card" style="border-top: 3px solid #10b981">
+        <div class="stat-icon">🔍</div><div class="stat-val" id="kpi-foods">45</div>
+        <div class="stat-label">Foods Available</div>
+      </div>
+      <div class="card stat-card" style="border-top: 3px solid #f59e0b">
+        <div class="stat-icon">🍽️</div><div class="stat-val">8,930</div>
+        <div class="stat-label">Meals Logged</div>
+      </div>
+      <div class="card stat-card" style="border-top: 3px solid #ef4444">
+        <div class="stat-icon">⚠️</div><div class="stat-val">0</div>
+        <div class="stat-label">Active Alerts</div>
+      </div>
+    </div>
+    
+    <div class="grid-sidebar" style="grid-template-columns: 1fr 400px; gap: 24px;">
+      <!-- Left: Audit Logs -->
+      <div class="card" style="padding:0; overflow:hidden">
+        <div style="padding: 20px; border-bottom: 1px solid #333; background: #161616; display:flex; justify-content:space-between; align-items:center">
+          <h4 style="margin:0; font-size:1.1rem; color:#eee">Live Audit Logs</h4>
+          <span class="badge badge-green">Live Updates Active</span>
+        </div>
+        <div class="admin-log" id="admin-log-container" style="max-height: 500px; overflow-y: auto;">
+          <!-- Logs injected here -->
+        </div>
+      </div>
+
+      <!-- Right: System Actions -->
+      <div style="display:flex; flex-direction:column; gap:24px">
+        <div class="card" style="background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2);">
+          <h4 style="margin-bottom:16px;font-size:1.1rem; color:#ef4444">System Actions</h4>
+          <button class="btn btn-danger" style="width:100%; margin-bottom:10px; justify-content:center" onclick="purgeLogs()">Clear Audit Logs</button>
+          <button class="btn btn-danger" style="width:100%; justify-content:center" onclick="resetDatabase()">Reset to Default Database</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Users Management -->
+  <div id="dash-users" class="admin-section card" style="padding:0; overflow:hidden">
+    <div style="padding: 24px; border-bottom: 1px solid #333; background: #161616; display:flex; justify-content:space-between; align-items:center">
+      <h4 style="margin:0; font-size:1.2rem; color:#eee">Active Users Directory</h4>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table" style="margin:0">
+        <thead>
+          <tr style="background:#0a0a0a">
+            <th>Username</th>
+            <th>Name</th>
+            <th>Goal</th>
+            <th>Status</th>
+            <th>Last Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Food Database -->
+  <div id="dash-food" class="admin-section card" style="padding:0; overflow:hidden">
+    <div style="padding: 24px; border-bottom: 1px solid #333; background: #161616; display:flex; justify-content:space-between; align-items:center">
+      <h4 style="margin:0; font-size:1.2rem; color:#eee">Food Database Editor</h4>
+      <button class="btn btn-primary btn-sm" onclick="promptAddFood()">+ Add New Food</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table" style="margin:0">
+        <thead>
+          <tr style="background:#0a0a0a">
+            <th>Food Item</th>
+            <th>Category</th>
+            <th>Calories</th>
+            <th>Protein</th>
+            <th>Score</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="food-table-body">
+          <!-- Populated from DB -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: Settings -->
+  <div id="dash-settings" class="admin-section">
+    <div class="grid-2" style="gap:24px">
+      <div class="card">
+        <h3 style="font-size:1.2rem; margin-bottom:20px; color:#eee">Application Settings</h3>
+        
+        <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222; padding-bottom:16px; margin-bottom:16px">
+          <div>
+            <label style="color:#eee; font-size:.95rem; margin:0">Allow New Signups</label>
+            <p style="color:#666; font-size:.8rem; margin:4px 0 0">Users can register new accounts.</p>
+          </div>
+          <select id="cfg-signups" style="width:100px; background:#111">
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+        
+        <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222; padding-bottom:16px; margin-bottom:16px">
+          <div>
+            <label style="color:#eee; font-size:.95rem; margin:0">Maintenance Mode</label>
+            <p style="color:#666; font-size:.8rem; margin:4px 0 0">Blocks user access.</p>
+          </div>
+          <select id="cfg-maint" style="width:100px; background:#111">
+            <option value="false">Off</option>
+            <option value="true">On</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveSettings()">Save Configuration</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.2rem; margin-bottom:20px; color:#eee">AI Coach Settings</h3>
+        <div class="form-group">
+          <label style="color:#eee">Recommendation Strictness</label>
+          <select id="cfg-ai" style="background:#111; margin-top:8px">
+            <option value="Balanced">Balanced (Default)</option>
+            <option value="Strict">Strict (Aggressive Calorie Deficit)</option>
+            <option value="Relaxed">Relaxed (More Treats Allowed)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+  if(!AppStore.isAdmin()) window.location.href = 'admin-login.html';
+
+  // Navigation
+  const navBtns = document.querySelectorAll('.admin-nav-btn');
+  const sections = document.querySelectorAll('.admin-section');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach(b => b.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+
+  // Render Functions
+  function refreshAll() {
+    renderAdminLogs();
+    renderUsersTable();
+    renderFoodTable();
+    loadSettings();
+    document.getElementById('kpi-users').textContent = DB.users.length;
+    document.getElementById('kpi-foods').textContent = DB.foods.length;
+  }
+
+  function renderAdminLogs() {
+    const logs = AppStore.getLogs();
+    document.getElementById('admin-log-container').innerHTML = logs.map(l => `
+      <div class="log-entry">
+        <span class="log-time">${l.time}</span>
+        <span class="log-user">@${l.user}</span>
+        <span class="log-action">${l.action}</span>
+      </div>
+    `).join('');
+  }
+
+  function purgeLogs() {
+    localStorage.removeItem('admin_logs');
+    AppStore.addLog("Admin cleared logs");
+    refreshAll();
+    showToast("Logs cleared!");
+  }
+
+  function resetDatabase() {
+    localStorage.removeItem('app_foods');
+    localStorage.removeItem('app_users');
+    location.reload();
+  }
+
+  function renderUsersTable() {
+    document.getElementById('users-table-body').innerHTML = DB.users.map((u, i) => `
+      <tr>
+        <td style="font-weight:600; color:#eee">@${u.id}</td>
+        <td>${u.name}</td>
+        <td><span class="badge badge-blue">${u.goal}</span></td>
+        <td>
+          <span class="badge ${u.status === 'Active' ? 'badge-green' : u.status === 'Inactive' ? 'badge-amber' : 'badge-red'}">
+            ${u.status}
+          </span>
+        </td>
+        <td style="color:#888">${u.last}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleUserStatus(${i})" style="padding:4px 8px; font-size:.75rem">
+            ${u.status === 'Suspended' ? 'Unsuspend' : 'Suspend'}
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function toggleUserStatus(index) {
+    let users = DB.users;
+    let u = users[index];
+    u.status = (u.status === 'Suspended') ? 'Active' : 'Suspended';
+    DB.users = users;
+    AppStore.addLog(`Admin toggled status for ${u.id} to ${u.status}`);
+    refreshAll();
+    showToast(`${u.id} is now ${u.status}`);
+  }
+
+  function renderFoodTable() {
+    document.getElementById('food-table-body').innerHTML = DB.foods.map((f, i) => `
+      <tr>
+        <td style="display:flex; align-items:center; gap:10px; font-weight:500; color:#eee">
+          <span style="font-size:1.4rem">${f.emoji}</span> ${f.name}
+        </td>
+        <td style="text-transform:capitalize; color:#888">${f.cat}</td>
+        <td>${f.cal} kcal</td>
+        <td>${f.protein}g</td>
+        <td>
+          <span class="badge ${f.score >= 8 ? 'badge-green' : f.score >= 5 ? 'badge-amber' : 'badge-red'}">${f.score}/10</span>
+        </td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteFood(${i})" style="padding:4px 8px; font-size:.75rem">Del</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function promptAddFood() {
+    const name = prompt("Enter food name:");
+    if(!name) return;
+    const cal = parseInt(prompt("Calories:", "100")) || 100;
+    const protein = parseInt(prompt("Protein (g):", "5")) || 5;
+    const score = parseInt(prompt("Health Score (1-10):", "5")) || 5;
+    
+    let foods = DB.foods;
+    foods.push({
+      id: Date.now(), name, emoji: "🍱", cal, protein, carbs:0, fat:0, fiber:0, score, cat: "custom", tags:[], sugar:0
+    });
+    DB.foods = foods;
+    AppStore.addLog(`Admin added new food: ${name}`);
+    refreshAll();
+    showToast(`${name} added!`);
+  }
+
+  function deleteFood(index) {
+    if(!confirm("Are you sure you want to delete this food?")) return;
+    let foods = DB.foods;
+    const name = foods[index].name;
+    foods.splice(index, 1);
+    DB.foods = foods;
+    AppStore.addLog(`Admin deleted food: ${name}`);
+    refreshAll();
+    showToast(`${name} deleted!`);
+  }
+
+  function loadSettings() {
+    const s = DB.settings;
+    document.getElementById('cfg-signups').value = s.signups.toString();
+    document.getElementById('cfg-maint').value = s.maintenance.toString();
+    document.getElementById('cfg-ai').value = s.ai_strictness;
+  }
+
+  function saveSettings() {
+    let s = DB.settings;
+    s.signups = document.getElementById('cfg-signups').value === 'true';
+    s.maintenance = document.getElementById('cfg-maint').value === 'true';
+    s.ai_strictness = document.getElementById('cfg-ai').value;
+    DB.settings = s;
+    AppStore.addLog("Admin updated system settings");
+    showToast("Settings Saved!");
+  }
+
+  // Init
+  refreshAll();
+</script>
+</body>
+</html>

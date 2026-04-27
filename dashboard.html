@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Smart Food Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand"><div class="icon">🥗</div><span>Smart Food Coach</span></div>
+  <div class="nav-links">
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="explore">Analyzer</button>
+    <button data-view="meals">Meals</button>
+    <button data-view="insights">Insights</button>
+    <button data-view="chat">AI Coach</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user"><div class="avatar" id="nav-avatar">U</div><span id="nav-name">User</span></div>
+    <button class="btn-logout" id="btn-user-logout" onclick="AppStore.logout()">Logout</button>
+  </div>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="section active" id="dashboard">
+    <div class="section-header">
+      <h2>📊 Dashboard</h2>
+      <p id="dash-context">Loading context...</p>
+    </div>
+    <div class="grid-sidebar">
+      <div>
+        <div class="card" style="text-align:center;margin-bottom:20px">
+          <h4 style="font-size:0.85rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">Today's Health Score</h4>
+          <div class="score-ring" id="dash-score-ring" style="--score:0">
+            <div><span class="val">0</span><span class="label">/ 100</span></div>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="card stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="stat-cal">0</div><div class="stat-label">Calories</div></div>
+          <div class="card stat-card"><div class="stat-icon">💪</div><div class="stat-val" id="stat-protein">0g</div><div class="stat-label">Protein</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <h4 style="margin-bottom:16px;font-size:0.95rem">Macro Breakdown</h4>
+          <div class="macro-bar" style="flex-direction:column;gap:14px">
+            <div class="macro-item"><div class="macro-label"><span>Protein</span><span id="macro-protein-val">0/150g</span></div><div class="macro-track"><div class="macro-fill protein" id="macro-protein-fill" style="width:0"></div></div></div>
+            <div class="macro-item"><div class="macro-label"><span>Carbs</span><span id="macro-carbs-val">0/250g</span></div><div class="macro-track"><div class="macro-fill carbs" id="macro-carbs-fill" style="width:0"></div></div></div>
+            <div class="macro-item"><div class="macro-label"><span>Fat</span><span id="macro-fat-val">0/70g</span></div><div class="macro-track"><div class="macro-fill fat" id="macro-fat-fill" style="width:0"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:14px;font-size:0.95rem">🤖 AI Recommendations</h4>
+          <div id="dash-recs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORE / ANALYZER -->
+  <section class="section" id="explore">
+    <div class="section-header">
+      <h2>🔍 Food Analyzer</h2>
+      <p>Search foods to analyze nutrition and find healthier alternatives.</p>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔎</span>
+      <input type="text" id="food-search" placeholder="Search for any food item...">
+    </div>
+    <div id="food-list" class="grid-2" style="gap:12px"></div>
+  </section>
+
+  <!-- MEALS -->
+  <section class="section" id="meals">
+    <div class="section-header">
+      <h2>🍽️ Behavior Tracking</h2>
+      <p>Track your meals and monitor healthy vs unhealthy choices.</p>
+    </div>
+    <div class="card" style="margin-bottom:24px;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:0.9rem;font-weight:500">Calories: <strong id="meals-cal-total">0</strong> / <span id="meals-cal-goal">2000</span></span>
+      </div>
+      <div class="macro-track" style="height:8px"><div class="macro-fill" id="meals-cal-bar" style="width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="meal-section"><h3>🌅 Breakfast</h3><div id="meal-breakfast"></div></div>
+        <div class="meal-section"><h3>☀️ Lunch</h3><div id="meal-lunch"></div></div>
+      </div>
+      <div>
+        <div class="meal-section"><h3>🌆 Dinner</h3><div id="meal-dinner"></div></div>
+        <div class="meal-section"><h3>🍿 Snacks</h3><div id="meal-snacks"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="section" id="insights">
+    <div class="section-header">
+      <h2>📈 Weekly Insights</h2>
+      <p>Your nutrition trends and coaching tips.</p>
+    </div>
+    <div class="grid-2" style="margin-bottom:24px">
+      <div class="card progress-chart">
+        <h4 style="margin-bottom:16px;font-size:0.95rem">Weekly Health Score</h4>
+        <div class="chart-bars" id="insights-chart"></div>
+        <div style="height:28px"></div>
+      </div>
+      <div class="card" style="padding:24px">
+        <h4 style="margin-bottom:16px;font-size:0.95rem">Meal Quality (This Week)</h4>
+        <div class="macro-bar" style="height:12px;margin-bottom:10px">
+          <div class="macro-fill protein" style="width:65%" title="Healthy"></div>
+          <div class="macro-fill fat" style="width:35%;background:var(--accent4)" title="Unhealthy"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--dim);margin-bottom:20px">
+          <span>Healthy (65%)</span><span>Unhealthy (35%)</span>
+        </div>
+        <h4 style="margin-bottom:10px;font-size:0.95rem">Key Metrics</h4>
+        <div id="insights-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI COACH -->
+  <section class="section" id="chat">
+    <div class="section-header">
+      <h2>💬 AI Food Coach</h2>
+      <p>Ask anything about nutrition, meal suggestions, or healthy habits.</p>
+    </div>
+    <div class="card chat-container">
+      <div class="chat-sidebar">
+        <h4>Suggested Questions</h4>
+        <div class="chat-quick">
+          <button class="quick-btn">What should I eat after gym?</button>
+          <button class="quick-btn">Suggest a low calorie dinner</button>
+          <button class="quick-btn">Healthy snack options</button>
+          <button class="quick-btn">How much protein do I need?</button>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg bot">Hi there! 👋 I'm your Smart Food Coach. How can I help you eat healthier today?</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask about nutrition...">
+          <button class="btn btn-primary" id="btn-send-chat">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="food-modal"><div class="modal"></div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
